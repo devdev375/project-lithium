@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Lithium Launcher</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 15%,#38206d,transparent 40%),radial-gradient(circle at 85% 85%,#103d86,transparent 45%),#0b0b1a;color:#f8fafc;font:16px system-ui,Segoe UI,sans-serif;min-height:100vh}
+.shell{max-width:1050px;margin:35px auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-weight:900;font-size:27px;letter-spacing:2px}.brand span{color:#a78bfa}.pill{background:#142b39;border:1px solid #246b72;padding:9px 15px;border-radius:25px;color:#7de7d2}
+.card{background:#15172cdd;border:1px solid #45446a;border-radius:22px;padding:26px;box-shadow:0 20px 60px #0005;margin-top:24px}.hero{padding:50px 26px;background:linear-gradient(120deg,#4b218b,#173f92);border-radius:16px}.hero h1{font-size:clamp(30px,6vw,58px);margin:0}.hero p{max-width:620px;color:#e2e8f0}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+button{border:0;background:linear-gradient(90deg,#8b5cf6,#3b82f6);color:white;font:inherit;font-weight:750;border-radius:11px;padding:13px 22px;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #93c5fd}button.secondary{background:#2b2e4b}button:disabled{opacity:.55;cursor:not-allowed}
+input{display:block;width:100%;background:#0b1024;border:1px solid #5b6187;color:white;padding:12px;border-radius:9px;margin:10px 0}small,.muted{color:#b6bdd6}#notice{min-height:30px;color:#c4b5fd}nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.shell{margin:0;padding:15px}.hero{padding:30px 20px}}
+</style>
+</head>
+<body><div class="shell">
+<header class="top"><div class="brand">⚡ PROJECT <span>LITHIUM</span></div><div class="pill">● Demo services online</div></header>
+<nav><button class="secondary" id="home">Home</button><button class="secondary" id="settings">Settings</button></nav>
+<section class="card"><div class="hero"><small>CHAPTER 4 SEASON 4 INSPIRED PROJECT</small><h1>THE NEXT ERA<br>STARTS HERE.</h1><p>Welcome to Lithium Launcher. Purple energy. Blue horizons. Your project begins now.</p><button id="play">▶ PLAY DEMO</button></div></section>
+<div class="grid">
+<section class="card"><h2>Account prototype</h2><p class="muted">Local demo only. No real account is created or transmitted. Don't enter a real password.</p><label>Display name<input id="name" maxlength="24" placeholder="Your display name"></label><button id="login">Use demo profile</button><p id="profile">Not signed in</p></section>
+<section class="card"><h2>Matchmaking</h2><p class="muted">Local simulation, not connected to Fortnite servers.</p><button id="queue">Join demo queue</button> <button id="cancel" class="secondary">Cancel</button><p id="status" aria-live="polite">Not queued</p></section>
+</div>
+<section class="card"><h2>Launcher updates</h2><p>v0.1: UI, local demo profile, simulated matchmaking and settings.</p><p id="notice" aria-live="polite"></p></section>
+</div>
+<script>
+const $=id=>document.getElementById(id);let timer=null;
+function notice(t){$('notice').textContent=t}
+function reset(){clearTimeout(timer);timer=null;$('status').textContent='Not queued'}
+$('login').addEventListener('click',()=>{let n=$('name').value.trim();if(!n){notice('Enter a display name first.');return}$('profile').textContent='Demo profile: '+n;notice('Demo profile active. No account was saved.')});
+$('queue').addEventListener('click',()=>{if(timer)return;$('status').textContent='Searching for demo match…';timer=setTimeout(()=>{timer=null;$('status').textContent='Demo match found! (simulation only)'},2500)});
+$('cancel').addEventListener('click',reset);
+$('play').addEventListener('click',()=>notice('Game launch is not connected yet. We need authorized compatible game integration.'));
+$('settings').addEventListener('click',()=>notice('Settings: Theme = Purple + Blue | Region = Demo | Mode = Prototype'));
+$('home').addEventListener('click',()=>notice('Welcome to Lithium Launcher v0.1!'));
+</script>
+</body></html>
