@@ -1,6 +1,6 @@
 {
   "name": "project-lithium-launcher",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Project Lithium local game launcher",
   "main": "main.js",
   "author": "Project Lithium",
