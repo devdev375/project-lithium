@@ -12,8 +12,8 @@ function Replace-Required([string]$Path, [string]$Old, [string]$New) {
     Set-Content -LiteralPath $Path -Value $content.Replace($Old, $New) -NoNewline -Encoding utf8
 }
 
-# App identity and visible labels.
-Replace-Required (Join-Path $launcher 'Core.Launcher.csproj') '<AssemblyName>CoreLauncher</AssemblyName>' '<AssemblyName>ProjectLithium</AssemblyName>'
+# Keep the CoreLauncher assembly identity: WPF pack URIs and upstream tests depend on it.
+# The published executable is renamed after publishing, without changing its assembly identity.
 Replace-Required (Join-Path $launcher 'App.xaml.cs') 'Local\Core-Launcher' 'Local\Project-Lithium-Launcher'
 Replace-Required (Join-Path $launcher 'App.xaml.cs') '"Core Launcher"' '"Project Lithium"'
 Replace-Required (Join-Path $launcher 'MainWindow.xaml') 'Title="Core Launcher"' 'Title="Project Lithium"'
@@ -36,7 +36,7 @@ $vm = $vm.Replace('https://discord.gg/auzEaKs7AS', 'https://discord.gg/f4TzJAPUe
 Set-Content -LiteralPath $vmPath -Value $vm -NoNewline -Encoding utf8
 
 # Replace visible Core Launcher wording in the UI without changing namespaces or protocol identifiers.
-Get-ChildItem $launcher -Recurse -File | Where-Object { $_.Extension -in '.xaml', '.cs' } | ForEach-Object {
+Get-ChildItem $launcher -Recurse -File | Where-Object { $_.Extension -eq '.xaml' } | ForEach-Object {
     $p = $_.FullName
     $s = Get-Content -LiteralPath $p -Raw
     $s2 = $s.Replace('Core Launcher', 'Project Lithium')
