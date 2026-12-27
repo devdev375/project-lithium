@@ -15,15 +15,42 @@
 .path{margin:14px 0;padding:13px;background:#080f1b;border:1px solid #233b59;border-radius:10px;color:#b9cce1;overflow-wrap:anywhere;font-size:13px;min-height:44px}
 button{border:0;border-radius:11px;padding:13px 18px;font-weight:800;font-size:14px;cursor:pointer;transition:.18s}button:hover{transform:translateY(-1px);filter:brightness(1.12)}button:disabled{opacity:.55;cursor:wait;transform:none}.primary{background:linear-gradient(100deg,#087be8,#24baff);color:white;box-shadow:0 8px 24px #087be855}.secondary{background:#1b2b42;border:1px solid #365575;color:#e5f3ff}.launch{width:100%;margin-top:18px;padding:17px;font-size:16px}.status{min-height:25px;margin-top:15px;color:#9ddcff;font-size:13px}.status.error{color:#ff9a9a}.status.ok{color:#86efbd}.row{display:flex;gap:10px;flex-wrap:wrap}.footer{margin:18px 3px;color:#71849e;font-size:12px;line-height:1.6}.auth-card{margin-top:20px}.auth-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.auth-note{font-size:13px;color:#9aabc2;margin-top:12px}.shell.locked .layout{display:none}.shell:not(.locked) .auth-card{display:none}.account{display:flex;align-items:center;gap:12px}.logout{padding:8px 12px;font-size:12px}
 @media(max-width:760px){.shell{padding:16px}.layout{grid-template-columns:1fr}.hero{padding:28px 22px}.hero:after{font-size:100px}.top{align-items:flex-start;flex-direction:column}}
+
+/* Refined desktop-app styling */
+:root{--blue:#9a63e8;--cyan:#c2a0ff;--panel:#11101a;--muted:#aaa2b8}
+body{background:radial-gradient(ellipse at 75% 0%,#28143f 0,transparent 42%),linear-gradient(145deg,#08070d,#100b19 55%,#08070d);background-attachment:fixed}
+.shell{max-width:1120px;padding:28px}
+.brand{font-size:20px;font-weight:750;letter-spacing:.4px}
+.brand b{color:#b88aff}
+.online{color:#b9a1d8;letter-spacing:.3px}
+.hero{min-height:290px;border:1px solid #39264f;border-radius:14px;padding:36px;background:linear-gradient(115deg,#100c18f5,#171020ed 60%,#0d0a13f5);box-shadow:0 12px 34px #0006}
+.hero:after{color:#b88aff0b;font-size:150px}
+.eyebrow{color:#b88aff;letter-spacing:1.5px}
+.hero h1{font-size:clamp(38px,5.5vw,62px);font-weight:750;letter-spacing:-1.8px}
+.hero p{color:#bcb4c8}
+.card{background:#100d17;border:1px solid #342440;border-radius:13px;box-shadow:0 8px 24px #0004;backdrop-filter:none}
+.version{background:#1b1425;border:1px solid #48325e;color:#d8c5f0;border-radius:8px}
+button{border-radius:8px;transition:background .15s,border-color .15s}
+button:hover{transform:none;filter:brightness(1.12)}
+.primary{background:#7136b2;box-shadow:none;color:#fff}
+.primary:hover{background:#8245c6}
+.secondary{background:#1a1522;border:1px solid #48365a;color:#e7dff0}
+.path{background:#0b0910;border-color:#30243a}
+.auth-card{margin-top:18px}
+.footer{color:#82798d}
+.support-link{display:inline-flex;margin-top:10px;padding:10px 13px;border:1px solid #63418a;border-radius:8px;color:#d8c2f5;text-decoration:none;font-weight:650}
+.support-link:hover{background:#21162e}
+@media(max-width:760px){.shell{padding:16px}.hero{padding:26px 20px}}
+
 </style>
 </head>
 <body><main class="shell locked">
-<header class="top"><div class="brand">⚡ PROJECT <b>LITHIUM</b> <span style="font-size:11px;color:#b98cff;letter-spacing:2px">LAUNCHER</span></div><div class="account"><div class="online" id="accountState">● DISCORD LOGIN REQUIRED</div><button class="secondary logout" id="logout" hidden>LOG OUT</button></div></header>
-<section class="hero"><div class="eyebrow">PROJECT LITHIUM • CHAPTER 2 ERA</div><h1>WELCOME TO<br>PROJECT LITHIUM.</h1><p>Authorize with Discord, choose your local Fortnite installation, and launch from one clean, simple place.</p><div class="version">◆ SELECTED VERSION&nbsp; <strong>11.50</strong></div></section>
+<header class="top"><div class="brand">PROJECT <b>LITHIUM</b> <span style="font-size:11px;color:#a99ab8;letter-spacing:.8px">LAUNCHER</span></div><div class="account"><div class="online" id="accountState">● DISCORD LOGIN REQUIRED</div><button class="secondary logout" id="logout" hidden>LOG OUT</button></div></header>
+<section class="hero"><div class="eyebrow">FORTNITE COMMUNITY LAUNCHER</div><h1>Project Lithium</h1><p>Authorize with Discord, choose your local Fortnite installation, and launch from one clean, simple place.</p><div class="version">Selected version&nbsp; <strong>11.50</strong></div></section>
 <section class="card auth-card" id="authCard"><h2>Authorize with Discord</h2><p class="muted">Sign in with Discord and verify that you are a member of the Project Lithium server before using the launcher.</p><div class="auth-actions"><button class="primary" id="discordLogin">AUTHORIZE WITH DISCORD</button><button class="secondary" id="joinDiscord">JOIN OUR DISCORD</button></div><div class="status" id="authStatus" role="status" aria-live="polite">Discord authorization is required.</div><p class="auth-note">A browser window will open for secure Discord sign-in.</p></section>
 <div class="layout">
 <section class="card"><h2>Game installation</h2><p class="muted">Select the Fortnite 11.50 shipping executable inside your game folder. Your selection is saved on this PC.</p><div class="path" id="path">No game executable selected yet.</div><div class="row"><button class="primary" id="browse">BROWSE GAME FILES</button><button class="secondary" id="clear">CLEAR PATH</button></div><button class="primary launch" id="launch">▶ &nbsp; LAUNCH FORTNITE 11.50</button><div class="status" id="status" role="status" aria-live="polite">Waiting for game location.</div></section>
-<aside class="card"><h2>Launcher details</h2><p class="muted">Build selection</p><div class="version">FORTNITE&nbsp; 11.50</div><p class="muted" style="margin-top:22px">Install path</p><strong>Local Windows files</strong><p class="muted" style="margin-top:22px">Launch method</p><strong>Standard Windows process</strong><p class="muted" style="margin-top:22px">Profile</p><strong id="profileName">Discord account</strong></aside>
+<aside class="card"><h2>Launcher details</h2><p class="muted">Build selection</p><div class="version">FORTNITE&nbsp; 11.50</div><p class="muted" style="margin-top:22px">Install path</p><strong>Local Windows files</strong><p class="muted" style="margin-top:22px">Launch method</p><strong>Standard Windows process</strong><p class="muted" style="margin-top:22px">Profile</p><strong id="profileName">Discord account</strong><p class="muted" style="margin-top:22px">Support</p><a class="support-link" href="https://discord.gg/f4TzJAPUef" target="_blank" rel="noreferrer">Open Project Lithium Support ↗</a></aside>
 </div>
 <p class="footer">Project Lithium is an independent community launcher and is not affiliated with or endorsed by Epic Games. This launcher does not bypass anti-cheat, authentication, or online version checks. A legacy client may not connect to official services and may require a compatible, authorized environment.</p>
 </main>
