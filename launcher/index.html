@@ -32,7 +32,7 @@ function show(message,type=""){const el=$("status");el.textContent=message;el.cl
 function setPath(value){$("path").textContent=value||"No game executable selected yet.";$("launch").disabled=!value}
 async function init(){const s=await window.lithium.getSettings();setPath(s.gamePath||"")}
 $("browse").addEventListener("click",async()=>{show("Choose FortniteClient-Win64-Shipping.exe…");const r=await window.lithium.selectGame();if(r.canceled){show("Selection cancelled.");return}if(r.error){show(r.error,"error");return}setPath(r.gamePath);show("Game location saved on this PC.","ok")});
-$("clear").addEventListener("click",()=>{show("To change the saved location, choose another executable with Browse.","");});
+$("clear").addEventListener("click",async()=>{await window.lithium.clearGame();setPath("");show("Saved game location cleared.");});
 $("launch").addEventListener("click",async()=>{const b=$("launch");b.disabled=true;show("Starting Fortnite 11.50…");const r=await window.lithium.launchGame();if(r.error){show(r.error,"error");b.disabled=false;return}show("Windows started the game process. If it does not open, check the installation and required official services.","ok");b.disabled=false});
 init();
 </script></body></html>
