@@ -22,6 +22,18 @@ npm start
 
 The service listens on port 3000 by default. Set `PORT` to change it.
 
+## Deploy on Render
+
+A deployment blueprint is included at the repository root in `render.yaml`.
+
+1. Sign in to Render and choose **New → Blueprint**.
+2. Connect the `devdev375/project-lithium` GitHub repository.
+3. Review the `project-lithium-backend` web service and deploy it.
+4. Render generates `MATCHMAKER_ADMIN_TOKEN` as a private environment secret. Keep it private; never paste it into the launcher, a website, Discord, or GitHub.
+5. After deployment, open the service's `/api/health` URL. A healthy service returns JSON with `"ok": true`.
+
+The blueprint uses Render's free web-service plan as a starter. Free services may sleep when idle, so this is not suitable for reliable live matchmaking. The current backend also stores sessions, queues, and registered servers in memory; restarting or redeploying clears them. Do not announce public matches based on this starter service.
+
 ## API routes
 
 | Method | Route | Purpose |
