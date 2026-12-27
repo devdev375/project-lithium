@@ -23,7 +23,7 @@ jobs:
         run: |
           git clone https://github.com/PongooDev/Core-Launcher.git upstream-core
           git -C upstream-core checkout 0b04224e3acb07738e1d77abbfdfd81f5920f691
-          Copy-Item -Recurse -Force launcher/core-fork/* upstream-core/
+          Copy-Item -Force launcher/core-fork/branding.ps1 upstream-core/branding.ps1
 
       - name: Set up .NET 10
         uses: actions/setup-dotnet@v4
