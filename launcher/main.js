@@ -14,7 +14,7 @@ let discordSession = null;
 
 function readSettings() {
   try { return JSON.parse(fs.readFileSync(settingsFile(), "utf8")); }
-  catch { return { gamePath: "" }; }
+  catch { return { coreLauncherPath: "" }; }
 }
 function saveSettings(data) {
   fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
@@ -148,35 +148,35 @@ ipcMain.handle("discord:join", () => shell.openExternal("https://discord.gg/qddH
 ipcMain.handle("auth:state", () => ({ user: discordSession }));
 ipcMain.handle("auth:logout", () => { discordSession = null; return { ok: true }; });
 ipcMain.handle("settings:get", () => readSettings());
-ipcMain.handle("game:clear", () => { saveSettings({ ...readSettings(), gamePath: "" }); return { ok: true }; });
+ipcMain.handle("game:clear", () => { saveSettings({ ...readSettings(), coreLauncherPath: "" }); return { ok: true }; });
 ipcMain.handle("game:select", async () => {
-  if (!discordSession) return { error: "Authorize your Discord account before selecting a game." };
+  if (!discordSession) return { error: "Authorize your Discord account before selecting Core Launcher." };
   const result = await dialog.showOpenDialog({
-    title: "Select Fortnite 11.50 game executable",
+    title: "Select CoreLauncher.exe",
     properties: ["openFile"],
-    filters: [{ name: "Fortnite Windows executable", extensions: ["exe"] }]
+    filters: [{ name: "Core Launcher", extensions: ["exe"] }]
   });
   if (result.canceled || !result.filePaths[0]) return { canceled: true };
   const selected = result.filePaths[0];
-  if (path.basename(selected).toLowerCase() !== "fortniteclient-win64-shipping.exe") {
-    return { error: "Select FortniteClient-Win64-Shipping.exe from the FortniteGame\\Binaries\\Win64 folder." };
+  if (path.basename(selected).toLowerCase() !== "corelauncher.exe") {
+    return { error: "Select CoreLauncher.exe, not the Fortnite game executable." };
   }
-  const settings = { ...readSettings(), gamePath: selected };
+  const settings = { ...readSettings(), coreLauncherPath: selected };
   saveSettings(settings);
-  return { gamePath: selected };
+  return { coreLauncherPath: selected };
 });
 ipcMain.handle("game:launch", async () => {
   if (!discordSession) return { error: "Authorize your Discord account before launching." };
-  const { gamePath } = readSettings();
-  if (!gamePath || !fs.existsSync(gamePath)) return { error: "Select a valid Fortnite 11.50 executable first." };
+  const { coreLauncherPath } = readSettings();
+  if (!coreLauncherPath || !fs.existsSync(coreLauncherPath)) return { error: "Select a valid CoreLauncher.exe first." };
   if (process.platform !== "win32") return { error: "This launcher build is designed for Windows." };
   return await new Promise(resolve => {
     try {
-      const child = spawn(gamePath, [], { cwd: path.dirname(gamePath), detached: true, stdio: "ignore", windowsHide: false });
-      child.once("error", error => resolve({ error: "Windows could not start the game: " + error.message }));
-      child.once("spawn", () => { child.unref(); resolve({ ok: true }); });
+      const child = spawn(coreLauncherPath, [], { cwd: path.dirname(coreLauncherPath), detached: true, stdio: "ignore", windowsHide: false });
+      child.once("error", error => resolve({ error: "Windows could not start Core Launcher: " + error.message }));
+      child.once("spawn", () => { child.unref(); resolve({ ok: true, message: "Core Launcher opened. Select your Fortnite 11.50 build there and press Play." }); });
     } catch (error) {
-      resolve({ error: "Launch failed: " + error.message });
+      resolve({ error: "Could not open Core Launcher: " + error.message });
     }
   });
 });
