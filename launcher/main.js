@@ -8,6 +8,7 @@ const { spawn } = require("child_process");
 const DISCORD_CLIENT_ID = "1586701367962243074";
 const REQUIRED_GUILD_ID = "1586615651194372219";
 const REDIRECT_URI = "http://localhost:43821/auth/callback";
+const BACKEND_URL = "https://project-lithium-backend.onrender.com";
 const settingsFile = () => path.join(app.getPath("userData"), "launcher-settings.json");
 let discordSession = null;
 
@@ -120,6 +121,27 @@ async function loginWithDiscord() {
     });
   });
 }
+
+ipcMain.handle("backend:status", async () => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const [healthResponse, statusResponse] = await Promise.all([
+      fetch(BACKEND_URL + "/api/health", { signal: controller.signal }),
+      fetch(BACKEND_URL + "/api/status", { signal: controller.signal })
+    ]);
+    if (!healthResponse.ok || !statusResponse.ok) {
+      return { online: false, error: "Backend responded with HTTP " + (!healthResponse.ok ? healthResponse.status : statusResponse.status) };
+    }
+    const health = await healthResponse.json();
+    const status = await statusResponse.json();
+    return { online: health.ok === true && status.online === true, service: status.service, targetBuild: status.targetBuild, activeSessions: status.activeSessions, queuedPlayers: status.queuedPlayers, registeredGameServers: status.registeredGameServers };
+  } catch (error) {
+    return { online: false, error: error.name === "AbortError" ? "Backend check timed out." : "Could not reach the Project Lithium backend." };
+  } finally {
+    clearTimeout(timeout);
+  }
+});
 
 ipcMain.handle("auth:login", () => loginWithDiscord());
 ipcMain.handle("discord:join", () => shell.openExternal("https://discord.gg/qddHy48z3r"));
