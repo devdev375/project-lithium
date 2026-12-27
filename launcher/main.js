@@ -122,6 +122,7 @@ async function loginWithDiscord() {
 }
 
 ipcMain.handle("auth:login", () => loginWithDiscord());
+ipcMain.handle("discord:join", () => shell.openExternal("https://discord.gg/qddHy48z3r"));
 ipcMain.handle("auth:state", () => ({ user: discordSession }));
 ipcMain.handle("auth:logout", () => { discordSession = null; return { ok: true }; });
 ipcMain.handle("settings:get", () => readSettings());
