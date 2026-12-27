@@ -1,10 +1,10 @@
 # Project Lithium Backend
 
-A small Node.js API foundation for the Project Lithium project.
+Node.js API and generic matchmaking foundation for Project Lithium.
 
-## Important
+## Important compatibility note
 
-This is **not** a Fortnite 11.50 backend, matchmaker, or game server. It provides basic service-status and temporary session endpoints only. A compatible, independently hosted game-server stack and client integration are separate requirements.
+This repository is **not** a complete Fortnite 11.50 backend, matchmaker, or game server. The queue and server-registration routes are generic coordination APIs. They do not implement Fortnite's client protocol, player authentication, game replication, or launch a Fortnite dedicated server. A compatible, legally operated game-server stack and client integration must be added and tested separately before players can join actual matches.
 
 ## Requirements
 
@@ -13,24 +13,51 @@ This is **not** a Fortnite 11.50 backend, matchmaker, or game server. It provide
 
 ## Run locally
 
+From this folder:
+
 ```bash
 npm install
 npm start
 ```
 
-The service listens on port 3000 by default. Set the `PORT` environment variable to change it.
+The service listens on port 3000 by default. Set `PORT` to change it.
 
-## Routes
+## API routes
 
-- `GET /` — service information
-- `GET /api/status` — health and session count
-- `POST /api/sessions` — create a temporary session; JSON body: `{"playerName":"Example"}`
-- `GET /api/sessions` — list temporary sessions
-- `DELETE /api/sessions/:id` — delete a session
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/` | Service information |
+| GET | `/api/health` | Health check |
+| GET | `/api/status` | Service and in-memory counts |
+| POST | `/api/sessions` | Create a temporary session |
+| GET | `/api/sessions` | List sessions (admin token required) |
+| DELETE | `/api/sessions/:id` | Delete a session by its unguessable ID |
+| POST | `/api/matchmaking/queue` | Join a generic queue |
+| GET | `/api/matchmaking/queue/:ticketId` | Check queue ticket |
+| DELETE | `/api/matchmaking/queue/:ticketId` | Leave queue |
+| POST | `/api/matchmaker/servers` | Register/update a game server (admin token required) |
+| GET | `/api/matchmaker/servers` | List game servers (admin token required) |
+| POST | `/api/matchmaker/assign` | Assign a queued ticket (admin token required) |
 
-## Configuration
+Example queue request:
+
+```json
+{
+  "playerName": "ExamplePlayer",
+  "playlist": "solo",
+  "region": "auto"
+}
+```
+
+## Environment variables
 
 - `PORT` — listening port (default: 3000)
-- `ALLOWED_ORIGIN` — comma-separated browser origins allowed by CORS. Leave unset to disable cross-origin browser requests.
+- `ALLOWED_ORIGIN` — comma-separated browser origins allowed by CORS. If unset, cross-origin browser access is disabled.
+- `MATCHMAKER_ADMIN_TOKEN` — long random secret required for server registration, server listing, queue assignment, and session listing. Configure it in the hosting provider's secret/environment settings. Never commit it or put it in launcher code.
 
-Sessions are stored in memory and disappear when the process restarts. Add persistent storage, authentication, request limits, and deployment monitoring before exposing a production service publicly.
+## Limitations before public production
+
+- Data is in memory and is lost on restart; multiple instances will not share queue state.
+- The simple in-process rate limiter is a starter safeguard, not a distributed abuse-prevention system.
+- Add persistent storage (for example PostgreSQL/Redis), proper player authentication, server heartbeats and stale-server cleanup, monitoring, backups, and stronger operational controls before public launch.
+- Keep the admin token private. Do not expose admin routes to browsers or distribute the token to players.
