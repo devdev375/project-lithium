@@ -9,17 +9,9 @@ const DISCORD_CLIENT_ID = "1586701367962243074";
 const REQUIRED_GUILD_ID = "1586615651194372219";
 const REDIRECT_URI = "http://localhost:43821/auth/callback";
 const BACKEND_URL = "https://project-lithium-backend.onrender.com";
-const settingsFile = () => path.join(app.getPath("userData"), "launcher-settings.json");
 let discordSession = null;
+let bridgeProcess = null;
 
-function readSettings() {
-  try { return JSON.parse(fs.readFileSync(settingsFile(), "utf8")); }
-  catch { return { coreLauncherPath: "" }; }
-}
-function saveSettings(data) {
-  fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
-  fs.writeFileSync(settingsFile(), JSON.stringify(data, null, 2), "utf8");
-}
 function createWindow() {
   const win = new BrowserWindow({
     width: 1220, height: 820, minWidth: 820, minHeight: 640,
@@ -147,36 +139,45 @@ ipcMain.handle("auth:login", () => loginWithDiscord());
 ipcMain.handle("discord:join", () => shell.openExternal("https://discord.gg/qddHy48z3r"));
 ipcMain.handle("auth:state", () => ({ user: discordSession }));
 ipcMain.handle("auth:logout", () => { discordSession = null; return { ok: true }; });
-ipcMain.handle("settings:get", () => readSettings());
-ipcMain.handle("game:clear", () => { saveSettings({ ...readSettings(), coreLauncherPath: "" }); return { ok: true }; });
-ipcMain.handle("game:select", async () => {
-  if (!discordSession) return { error: "Authorize your Discord account before selecting Core Launcher." };
-  const result = await dialog.showOpenDialog({
-    title: "Select CoreLauncher.exe",
-    properties: ["openFile"],
-    filters: [{ name: "Core Launcher", extensions: ["exe"] }]
-  });
-  if (result.canceled || !result.filePaths[0]) return { canceled: true };
-  const selected = result.filePaths[0];
-  if (path.basename(selected).toLowerCase() !== "corelauncher.exe") {
-    return { error: "Select CoreLauncher.exe, not the Fortnite game executable." };
-  }
-  const settings = { ...readSettings(), coreLauncherPath: selected };
-  saveSettings(settings);
-  return { coreLauncherPath: selected };
-});
 ipcMain.handle("game:launch", async () => {
   if (!discordSession) return { error: "Authorize your Discord account before launching." };
-  const { coreLauncherPath } = readSettings();
-  if (!coreLauncherPath || !fs.existsSync(coreLauncherPath)) return { error: "Select a valid CoreLauncher.exe first." };
   if (process.platform !== "win32") return { error: "This launcher build is designed for Windows." };
+  if (bridgeProcess && bridgeProcess.exitCode === null && !bridgeProcess.killed) return { error: "Fortnite is already being started or is running through Project Lithium." };
+
+  const bridgePath = app.isPackaged
+    ? path.join(process.resourcesPath, "core-bridge", "LithiumCoreBridge.exe")
+    : path.join(__dirname, "core-bridge", "publish", "LithiumCoreBridge.exe");
+  if (!fs.existsSync(bridgePath)) return { error: "The integrated Core launch component is missing. Download the newest Project Lithium launcher build." };
+
   return await new Promise(resolve => {
+    let output = "";
+    let errorOutput = "";
+    let settled = false;
+    const finish = result => { if (!settled) { settled = true; resolve(result); } };
     try {
-      const child = spawn(coreLauncherPath, [], { cwd: path.dirname(coreLauncherPath), detached: true, stdio: "ignore", windowsHide: false });
-      child.once("error", error => resolve({ error: "Windows could not start Core Launcher: " + error.message }));
-      child.once("spawn", () => { child.unref(); resolve({ ok: true, message: "Core Launcher opened. Select your Fortnite 11.50 build there and press Play." }); });
+      const child = spawn(bridgePath, [], { cwd: path.dirname(bridgePath), detached: true, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+      bridgeProcess = child;
+      child.stdout.setEncoding("utf8");
+      child.stderr.setEncoding("utf8");
+      child.stdout.on("data", chunk => {
+        output += chunk;
+        const errorLine = output.split(/\r?\n/).find(line => line.startsWith("ERROR:"));
+        if (errorLine) finish({ error: errorLine.slice(6).trim() });
+        if (output.includes("GAME_STARTED")) {
+          child.unref();
+          child.stdout.destroy();
+          child.stderr.destroy();
+          finish({ ok: true, message: "Fortnite 11.50 started through Project Lithium's integrated Core launch engine." });
+        }
+      });
+      child.stderr.on("data", chunk => { errorOutput += chunk; });
+      child.once("error", error => finish({ error: "Could not start the Core launch component: " + error.message }));
+      child.once("exit", code => {
+        if (bridgeProcess === child) bridgeProcess = null;
+        if (!settled) finish({ error: output.split(/\r?\n/).find(line => line.startsWith("ERROR:"))?.slice(6).trim() || errorOutput.trim() || "Core launch component exited before Fortnite started (code " + code + ")." });
+      });
     } catch (error) {
-      resolve({ error: "Could not open Core Launcher: " + error.message });
+      finish({ error: "Could not start Fortnite: " + error.message });
     }
   });
 });
