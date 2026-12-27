@@ -1,18 +1,41 @@
 {
   "name": "project-lithium-launcher",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Project Lithium local game launcher",
   "main": "main.js",
   "author": "Project Lithium",
   "license": "UNLICENSED",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win" },
-  "devDependencies": { "electron": "^35.0.0", "electron-builder": "^26.0.12" },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
   "build": {
     "appId": "com.projectlithium.launcher",
     "productName": "Project Lithium Launcher",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "index.html", "package.json"],
-    "win": { "target": ["nsis", "portable"] },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
