@@ -27,6 +27,7 @@ function createWindow() {
 }
 
 ipcMain.handle("settings:get", () => readSettings());
+ipcMain.handle("game:clear", () => { saveSettings({ ...readSettings(), gamePath: "" }); return { ok: true }; });
 ipcMain.handle("game:select", async () => {
   const result = await dialog.showOpenDialog({
     title: "Select Fortnite 11.50 game executable",
