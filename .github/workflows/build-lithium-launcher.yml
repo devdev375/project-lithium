@@ -24,6 +24,20 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Create Windows application icon
+        shell: pwsh
+        run: |
+          node -e "require('sharp')('build/icon.svg').resize(256,256).png().toFile('build/icon.png')"
+          Add-Type -AssemblyName System.Drawing
+          $bitmap = [System.Drawing.Bitmap]::FromFile((Resolve-Path 'build/icon.png'))
+          $handle = $bitmap.GetHicon()
+          $icon = [System.Drawing.Icon]::FromHandle($handle)
+          $stream = [System.IO.File]::Create('build/icon.ico')
+          $icon.Save($stream)
+          $stream.Dispose()
+          $icon.Dispose()
+          $bitmap.Dispose()
+
       - name: Build Windows app
         run: npm run dist
 
