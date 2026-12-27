@@ -1,0 +1,54 @@
+name: Build Project Lithium Core Launcher
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/lithium-core-fork]
+    paths:
+      - '.github/workflows/build-lithium-core.yml'
+      - 'launcher/core-fork/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Project Lithium
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Core Launcher source
+        shell: pwsh
+        run: |
+          git clone https://github.com/PongooDev/Core-Launcher.git upstream-core
+          git -C upstream-core checkout 0b04224e3acb07738e1d77abbfdfd81f5920f691
+          Copy-Item -Recurse -Force launcher/core-fork/* upstream-core/
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Apply Lithium branding
+        shell: pwsh
+        run: ./upstream-core/branding.ps1
+        working-directory: .
+
+      - name: Run upstream tests
+        shell: pwsh
+        run: dotnet test --solution Core-Launcher.slnx -c Release
+        working-directory: upstream-core
+
+      - name: Publish standalone launcher
+        shell: pwsh
+        run: |
+          dotnet publish src/Core.Launcher -c Release -r win-x64 --self-contained true -o artifacts/publish
+        working-directory: upstream-core
+
+      - name: Upload launcher artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Lithium-Launcher-win-x64
+          path: upstream-core/artifacts/publish/ProjectLithium.exe
+          if-no-files-found: error
