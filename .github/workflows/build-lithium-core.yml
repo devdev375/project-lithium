@@ -44,6 +44,7 @@ jobs:
         shell: pwsh
         run: |
           dotnet publish src/Core.Launcher -c Release -r win-x64 --self-contained true -o artifacts/publish
+          Move-Item artifacts/publish/CoreLauncher.exe artifacts/publish/ProjectLithium.exe
         working-directory: upstream-core
 
       - name: Upload launcher artifact
